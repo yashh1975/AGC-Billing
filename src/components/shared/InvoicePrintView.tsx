@@ -206,7 +206,7 @@ export function InvoicePrintView({ open, onOpenChange, data: initialData, record
     makingCharges: (it.makingChargesPaise || 0) / 100,
     vaPercent: it.vaPercent || 0,
     discount: (it.discountPaise || 0) / 100,
-    gstRate: data.isDraft ? 0 : it.gstRate,
+    gstRate: it.gstRate,
   }));
 
   return (
