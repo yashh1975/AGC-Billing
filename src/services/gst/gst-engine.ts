@@ -125,7 +125,7 @@ export function calculateLineItem(
   item: LineItemInput,
   supplyType: 'intra' | 'inter',
   docType?: 'sales' | 'purchase' | 'service',
-  isDraft: boolean = false
+  _isDraft: boolean = false
 ): LineItemCalculation {
   const quantity = Math.max(item.quantity || 1, 1);
   const ratePaise = toPaise(item.rate);
@@ -137,7 +137,7 @@ export function calculateLineItem(
   const makingChargesPaise = toPaise(item.makingCharges);
   const otherChargesPaise = toPaise(item.otherCharges);
   const discountPaise = toPaise(item.discount);
-  const gstRate = isDraft ? 0 : (item.gstRate || 0);
+  const gstRate = item.gstRate || 0;
 
   // Calculate Base Gross Amount in Paise:
   // 1. If financial service: base amount is strictly the service facilitation charge (principal is never taxed)

@@ -119,7 +119,7 @@ export function LiveInvoicePreview({
       const rate = item.rate || 0;
       const making = item.makingCharges || 0;
       const disc = item.discount || 0;
-      const gstPct = isDraftDoc ? 0 : (item.gstRate !== undefined && item.gstRate !== null ? item.gstRate : (type === 'service' ? 18 : 3));
+      const gstPct = item.gstRate !== undefined && item.gstRate !== null ? item.gstRate : (type === 'service' ? 18 : 3);
       const gw = item.grossWeight || item.netWeight || 0;
       const nw = item.netWeight || 0;
       const principal = item.principalAmount || 0;
@@ -155,7 +155,7 @@ export function LiveInvoicePreview({
       let sgst = 0;
       let igst = 0;
 
-      if (!isDraftDoc && gstPct > 0) {
+      if (gstPct > 0) {
         if (isIntraState) {
           const halfRate = gstPct / 2;
           cgst = (taxable * halfRate) / 100;
@@ -328,84 +328,78 @@ export function LiveInvoicePreview({
     <table className="mt-5 w-full table-fixed text-left text-xs border border-black border-collapse bg-white">
       <thead>
         <tr className="border-b border-black bg-white text-black font-extrabold uppercase text-[11px]">
-          <th style={{ width: isDraftDoc ? '6%' : '5%' }} className="py-2 px-1 text-center border-r border-black">Sr</th>
+          <th style={{ width: '5%' }} className="py-2 px-1 text-center border-r border-black">Sr</th>
           {type === 'service' ? (
             <>
-              <th style={{ width: isDraftDoc ? '38%' : (isIntraState ? '25%' : '27%') }} className="py-2 px-2 border-r border-black text-left">
+              <th style={{ width: isIntraState ? '25%' : '27%' }} className="py-2 px-2 border-r border-black text-left">
                 <div>Service Description</div>
                 <div className="text-[9px] font-normal text-black normal-case">SAC Code (9971 / 9988)</div>
               </th>
-              <th style={{ width: isDraftDoc ? '20%' : (isIntraState ? '14%' : '15%') }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+              <th style={{ width: isIntraState ? '14%' : '15%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
                 <div>Principal Amt</div>
                 <div className="text-[9px] font-normal text-black normal-case">(Loan / Disbursed)</div>
               </th>
-              <th style={{ width: isDraftDoc ? '18%' : (isIntraState ? '12%' : '13%') }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+              <th style={{ width: isIntraState ? '12%' : '13%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
                 <div>Service Fee</div>
                 <div className="text-[9px] font-normal text-black normal-case">(Facilitation)</div>
               </th>
-              {!isDraftDoc && (
-                <th style={{ width: isIntraState ? '14%' : '15%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
-                  <div>Taxable Value</div>
-                  <div className="text-[9px] font-normal text-black normal-case">(₹)</div>
-                </th>
-              )}
+              <th style={{ width: isIntraState ? '14%' : '15%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+                <div>Taxable Value</div>
+                <div className="text-[9px] font-normal text-black normal-case">(₹)</div>
+              </th>
             </>
           ) : (
             <>
-              <th style={{ width: isDraftDoc ? '38%' : (isIntraState ? '23%' : '25%') }} className="py-2 px-2 border-r border-black text-left">
+              <th style={{ width: isIntraState ? '23%' : '25%' }} className="py-2 px-2 border-r border-black text-left">
                 <div>Product Name</div>
                 <div className="text-[9px] font-normal text-black normal-case">
                   HSN / SAC Code
                 </div>
               </th>
-              <th style={{ width: isDraftDoc ? '13%' : (isIntraState ? '9%' : '10%') }} className="py-2 px-1 text-center border-r border-black whitespace-nowrap">
+              <th style={{ width: isIntraState ? '9%' : '10%' }} className="py-2 px-1 text-center border-r border-black whitespace-nowrap">
                 <div>Gross Wt</div>
                 <div className="text-[9px] font-normal text-black normal-case">(Gms)</div>
               </th>
-              <th style={{ width: isDraftDoc ? '13%' : (isIntraState ? '9%' : '10%') }} className="py-2 px-1 text-center border-r border-black whitespace-nowrap">
+              <th style={{ width: isIntraState ? '9%' : '10%' }} className="py-2 px-1 text-center border-r border-black whitespace-nowrap">
                 <div>Net Wt</div>
                 <div className="text-[9px] font-normal text-black normal-case">(Gms)</div>
               </th>
-              <th style={{ width: isDraftDoc ? '14%' : (isIntraState ? '11%' : '12%') }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+              <th style={{ width: isIntraState ? '11%' : '12%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
                 <div>Rate</div>
                 <div className="text-[9px] font-normal text-black normal-case">(₹/g)</div>
               </th>
-              {!isDraftDoc && (
-                <th style={{ width: isIntraState ? '13%' : '14%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
-                  <div>Taxable Value</div>
-                  <div className="text-[9px] font-normal text-black normal-case">(₹)</div>
-                </th>
-              )}
+              <th style={{ width: isIntraState ? '13%' : '14%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+                <div>Taxable Value</div>
+                <div className="text-[9px] font-normal text-black normal-case">(₹)</div>
+              </th>
             </>
           )}
-          {!isDraftDoc && (
-            isIntraState ? (
-              <>
-                <th style={{ width: '10%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
-                  <div>CGST</div>
-                  <div className="text-[9px] font-normal text-black normal-case">Amt & Rate</div>
-                </th>
-                <th style={{ width: '10%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
-                  <div>SGST</div>
-                  <div className="text-[9px] font-normal text-black normal-case">Amt & Rate</div>
-                </th>
-              </>
-            ) : (
-              <th style={{ width: '12%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
-                <div>IGST</div>
+          {isIntraState ? (
+            <>
+              <th style={{ width: '10%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+                <div>CGST</div>
                 <div className="text-[9px] font-normal text-black normal-case">Amt & Rate</div>
               </th>
-            )
+              <th style={{ width: '10%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+                <div>SGST</div>
+                <div className="text-[9px] font-normal text-black normal-case">Amt & Rate</div>
+              </th>
+            </>
+          ) : (
+            <th style={{ width: '12%' }} className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap">
+              <div>IGST</div>
+              <div className="text-[9px] font-normal text-black normal-case">Amt & Rate</div>
+            </th>
           )}
-          <th style={{ width: isDraftDoc ? (type === 'service' ? '18%' : '16%') : (isIntraState ? '10%' : (type === 'service' ? '13%' : '12%')) }} className="py-2 pr-2 pl-1 text-right whitespace-nowrap">
-            {isDraftDoc ? 'Estimate Amt' : 'Amount'}
+          <th style={{ width: isIntraState ? '10%' : (type === 'service' ? '13%' : '12%') }} className="py-2 pr-2 pl-1 text-right whitespace-nowrap">
+            Amount
           </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-black">
         {pageItems.length === 0 ? (
           <tr>
-            <td colSpan={isDraftDoc ? (type === 'service' ? 5 : 6) : (isIntraState ? (type === 'service' ? 8 : 9) : (type === 'service' ? 7 : 8))} className="py-8 text-center text-black italic">
+            <td colSpan={isIntraState ? (type === 'service' ? 8 : 9) : (type === 'service' ? 7 : 8)} className="py-8 text-center text-black italic">
               No items added yet. Add items in the form to see live calculation.
             </td>
           </tr>
@@ -433,11 +427,9 @@ export function LiveInvoicePreview({
                   <td className="py-2 pr-2 pl-1 text-right font-medium border-r border-black whitespace-nowrap text-black overflow-hidden">
                     ₹{(item.serviceAmount || item.rate || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
-                  {!isDraftDoc && (
-                    <td className="py-2 pr-2 pl-1 text-right font-bold border-r border-black whitespace-nowrap text-black overflow-hidden">
-                      ₹{(item.taxable || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  )}
+                  <td className="py-2 pr-2 pl-1 text-right font-bold border-r border-black whitespace-nowrap text-black overflow-hidden">
+                    ₹{(item.taxable || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </td>
                 </>
               ) : (
                 <>
@@ -450,34 +442,30 @@ export function LiveInvoicePreview({
                   <td className="py-2 pr-2 pl-1 text-right font-medium border-r border-black whitespace-nowrap text-black overflow-hidden">
                     ₹{(item.rate || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
-                  {!isDraftDoc && (
-                    <td className="py-2 pr-2 pl-1 text-right font-bold border-r border-black whitespace-nowrap text-black overflow-hidden">
-                      ₹{(item.taxable || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </td>
-                  )}
+                  <td className="py-2 pr-2 pl-1 text-right font-bold border-r border-black whitespace-nowrap text-black overflow-hidden">
+                    ₹{(item.taxable || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </td>
                 </>
               )}
-              {!isDraftDoc && (
-                isIntraState ? (
-                  <>
-                    <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap text-black overflow-hidden">
-                      <span className="font-bold block">₹{(item.cgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                      <span className="text-[9.5px] text-black block">({(item.gstRate / 2).toFixed(2)}%)</span>
-                    </td>
-                    <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap text-black overflow-hidden">
-                      <span className="font-bold block">₹{(item.sgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                      <span className="text-[9.5px] text-black block">({(item.gstRate / 2).toFixed(2)}%)</span>
-                    </td>
-                  </>
-                ) : (
+              {isIntraState ? (
+                <>
                   <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap text-black overflow-hidden">
-                    <span className="font-bold block">₹{(item.igst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                    <span className="text-[9.5px] text-black block">({item.gstRate.toFixed(2)}%)</span>
+                    <span className="font-bold block">₹{(item.cgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="text-[9.5px] text-black block">({(item.gstRate / 2).toFixed(2)}%)</span>
                   </td>
-                )
+                  <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap text-black overflow-hidden">
+                    <span className="font-bold block">₹{(item.sgst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="text-[9.5px] text-black block">({(item.gstRate / 2).toFixed(2)}%)</span>
+                  </td>
+                </>
+              ) : (
+                <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap text-black overflow-hidden">
+                  <span className="font-bold block">₹{(item.igst || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="text-[9.5px] text-black block">({item.gstRate.toFixed(2)}%)</span>
+                </td>
               )}
               <td className="py-2 pr-2 pl-1 text-right font-extrabold text-black whitespace-nowrap overflow-hidden">
-                ₹{(isDraftDoc ? (item.taxable || 0) : (item.totalVal || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ₹{(item.totalVal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </td>
             </tr>
           ))
@@ -497,11 +485,9 @@ export function LiveInvoicePreview({
                 <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
                   {summary.totalServiceFee > 0 ? `₹${summary.totalServiceFee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
                 </td>
-                {!isDraftDoc && (
-                  <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
-                    ₹{summary.totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                )}
+                <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
+                  ₹{summary.totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
               </>
             ) : (
               <>
@@ -512,28 +498,24 @@ export function LiveInvoicePreview({
                   {summary.totalNetWeight > 0 ? summary.totalNetWeight.toFixed(3) : '—'}
                 </td>
                 <td className="py-2 px-1 border-r border-black text-center">—</td>
-                {!isDraftDoc && (
-                  <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
-                    ₹{summary.totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                )}
+                <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
+                  ₹{summary.totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
               </>
             )}
-            {!isDraftDoc && (
-              isIntraState ? (
-                <>
-                  <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
-                    ₹{summary.totalCgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                  <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
-                    ₹{summary.totalSgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                </>
-              ) : (
+            {isIntraState ? (
+              <>
                 <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
-                  ₹{summary.totalIgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ₹{summary.totalCgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>
-              )
+                <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
+                  ₹{summary.totalSgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </td>
+              </>
+            ) : (
+              <td className="py-2 pr-2 pl-1 text-right border-r border-black whitespace-nowrap overflow-hidden">
+                ₹{summary.totalIgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </td>
             )}
             <td className="py-2 pr-2 pl-1 text-right whitespace-nowrap overflow-hidden font-extrabold text-black">
               ₹{summary.grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

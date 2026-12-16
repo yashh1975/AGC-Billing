@@ -112,7 +112,7 @@ export function DraftBillsPage() {
     setPlaceOfSupply('Karnataka');
   };
 
-  // Create Form State - Sales Items (Estimate: NO GST)
+  // Create Form State - Sales Items (GST matches Sales Tax Bill: 3%)
   const [salesItems, setSalesItems] = useState<LineItemInput[]>([
     {
       description: 'Gold Jewellery Article',
@@ -126,12 +126,12 @@ export function DraftBillsPage() {
       makingCharges: 0,
       otherCharges: 0,
       discount: 0,
-      gstRate: 0,
+      gstRate: 3,
       isTaxInclusive: false,
     },
   ]);
 
-  // Create Form State - Service Items (Estimate: NO GST)
+  // Create Form State - Service Items (GST matches Service Tax Bill: 18%)
   const [serviceItems, setServiceItems] = useState<LineItemInput[]>([
     {
       description: 'Gold Loan Takeover & Release Service',
@@ -144,12 +144,12 @@ export function DraftBillsPage() {
       makingCharges: 0,
       otherCharges: 0,
       discount: 0,
-      gstRate: 0,
+      gstRate: 18,
       isTaxInclusive: false,
     },
   ]);
 
-  // Create Form State - Purchase Items (Estimate: NO GST, Wastage VA %)
+  // Create Form State - Purchase Items (GST matches Dealer Purchase Bill: 3%, Wastage VA %)
   const [purchaseItems, setPurchaseItems] = useState<LineItemInput[]>([
     {
       description: 'Gold Jewellery Inward Estimate',
@@ -163,7 +163,7 @@ export function DraftBillsPage() {
       makingCharges: 0, // No making charges for dealer
       otherCharges: 0,
       discount: 0,
-      gstRate: 0,
+      gstRate: 3,
       isTaxInclusive: false,
     },
   ]);
@@ -416,8 +416,7 @@ export function DraftBillsPage() {
     'Karnataka',
     placeOfSupply,
     0,
-    draftType,
-    true // Draft / Estimate: NO GST calculation
+    draftType
   );
 
   // Convert items for LiveInvoicePreview
@@ -434,7 +433,7 @@ export function DraftBillsPage() {
     makingCharges: it.makingCharges,
     vaPercent: it.vaPercent,
     discount: it.discount,
-    gstRate: 0,
+    gstRate: it.gstRate,
   }));
 
   // Handle Save Draft Bill
@@ -484,9 +483,9 @@ export function DraftBillsPage() {
           totalDiscount: currentCalc.totalDiscountPaise,
           totalMakingCharges: currentCalc.totalMakingChargesPaise,
           taxableAmount: currentCalc.taxableAmountPaise,
-          cgstAmount: 0,
-          sgstAmount: 0,
-          igstAmount: 0,
+          cgstAmount: currentCalc.cgstAmountPaise,
+          sgstAmount: currentCalc.sgstAmountPaise,
+          igstAmount: currentCalc.igstAmountPaise,
           roundOff: currentCalc.roundOffPaise,
           grandTotal: currentCalc.grandTotalPaise,
           amountReceived: 0,
@@ -508,9 +507,9 @@ export function DraftBillsPage() {
           subtotal: currentCalc.subtotalPaise,
           totalDiscount: currentCalc.totalDiscountPaise,
           taxableAmount: currentCalc.taxableAmountPaise,
-          cgstAmount: 0,
-          sgstAmount: 0,
-          igstAmount: 0,
+          cgstAmount: currentCalc.cgstAmountPaise,
+          sgstAmount: currentCalc.sgstAmountPaise,
+          igstAmount: currentCalc.igstAmountPaise,
           roundOff: currentCalc.roundOffPaise,
           grandTotal: currentCalc.grandTotalPaise,
           amountReceived: 0,
@@ -532,9 +531,9 @@ export function DraftBillsPage() {
           subtotal: currentCalc.subtotalPaise,
           totalDiscount: currentCalc.totalDiscountPaise,
           taxableAmount: currentCalc.taxableAmountPaise,
-          cgstAmount: 0,
-          sgstAmount: 0,
-          igstAmount: 0,
+          cgstAmount: currentCalc.cgstAmountPaise,
+          sgstAmount: currentCalc.sgstAmountPaise,
+          igstAmount: currentCalc.igstAmountPaise,
           roundOff: currentCalc.roundOffPaise,
           grandTotal: currentCalc.grandTotalPaise,
           amountPaid: 0,
@@ -996,7 +995,7 @@ export function DraftBillsPage() {
                       Line Items ({draftType === 'service' ? 'Financial Services' : draftType === 'purchase' ? 'Dealer Purchase Items' : 'Gold Jewellery Items'})
                     </h3>
                     <p className="text-[11px] text-gray-500">
-                      Estimation only — no GST applied
+                      GST calculation matches respective tax bill ({draftType === 'service' ? '18% SAC 9971' : '3% Gold HSN'})
                     </p>
                   </div>
                   <Button
@@ -1015,7 +1014,7 @@ export function DraftBillsPage() {
                             serviceAmount: 500,
                             rate: 500,
                             discount: 0,
-                            gstRate: 0,
+                            gstRate: 18,
                           },
                         ]);
                       } else if (draftType === 'sales') {
@@ -1032,7 +1031,7 @@ export function DraftBillsPage() {
                             vaPercent: 9,
                             makingCharges: 0,
                             discount: 0,
-                            gstRate: 0,
+                            gstRate: 3,
                           },
                         ]);
                       } else {
@@ -1050,7 +1049,7 @@ export function DraftBillsPage() {
                             vaPercent: 0,
                             makingCharges: 0,
                             discount: 0,
-                            gstRate: 0,
+                            gstRate: 3,
                           },
                         ]);
                       }
@@ -1072,7 +1071,8 @@ export function DraftBillsPage() {
                           <th className="p-2 w-28 text-right font-bold">Principal Amt (₹)</th>
                           <th className="p-2 w-28 text-right font-bold">Service Fee (₹)</th>
                           <th className="p-2 w-20 text-right font-bold">Disc (₹)</th>
-                          <th className="p-2 w-28 text-right font-bold">Estimate Amt</th>
+                          <th className="p-2 w-16 text-center font-bold">GST %</th>
+                          <th className="p-2 w-28 text-right font-bold">Taxable (₹)</th>
                           <th className="p-2 w-10 text-center"></th>
                         </tr>
                       ) : draftType === 'sales' ? (
@@ -1086,11 +1086,12 @@ export function DraftBillsPage() {
                           <th className="p-2 w-16 text-center font-bold">VA %</th>
                           <th className="p-2 w-20 text-right font-bold">Making (₹)</th>
                           <th className="p-2 w-20 text-right font-bold">Disc (₹)</th>
-                          <th className="p-2 w-28 text-right font-bold">Estimate Amt</th>
+                          <th className="p-2 w-16 text-center font-bold">GST %</th>
+                          <th className="p-2 w-28 text-right font-bold">Taxable (₹)</th>
                           <th className="p-2 w-10 text-center"></th>
                         </tr>
                       ) : (
-                        /* Dealer Inward Estimation: Matches Tax Dealer Purchase minus GST */
+                        /* Dealer Inward Estimation: Matches Tax Dealer Purchase */
                         <tr>
                           <th className="p-2 w-44 font-bold">Description</th>
                           <th className="p-2 w-20 text-center font-bold">HSN</th>
@@ -1100,7 +1101,8 @@ export function DraftBillsPage() {
                           <th className="p-2 w-24 text-right font-bold">Rate/g (₹)</th>
                           <th className="p-2 w-20 text-center font-bold">Wastage (VA %)</th>
                           <th className="p-2 w-20 text-right font-bold">Disc (₹)</th>
-                          <th className="p-2 w-28 text-right font-bold">Estimate Amt</th>
+                          <th className="p-2 w-16 text-center font-bold">GST %</th>
+                          <th className="p-2 w-28 text-right font-bold">Taxable (₹)</th>
                           <th className="p-2 w-10 text-center"></th>
                         </tr>
                       )}
@@ -1392,6 +1394,19 @@ export function DraftBillsPage() {
                                 </td>
                               </>
                             )}
+                            <td className="p-1.5">
+                              <Input
+                                type="number"
+                                step="0.5"
+                                value={item.gstRate ?? (draftType === 'service' ? 18 : 3)}
+                                onChange={(e) => {
+                                  const upd = [...currentItems];
+                                  upd[idx].gstRate = parseFloat(e.target.value) || 0;
+                                  currentSetItems(upd);
+                                }}
+                                className="h-8 text-xs text-center font-semibold"
+                              />
+                            </td>
                             <td className="p-1.5 text-right font-bold text-xs whitespace-nowrap">
                               {formatRupees(calc?.taxableValuePaise)}
                             </td>
@@ -1416,13 +1431,32 @@ export function DraftBillsPage() {
                   </table>
                 </div>
 
-                <div className="flex justify-between items-center pt-3 border-t border-[#E7E2D7]">
-                  <span className="text-xs text-gray-500">
-                    Draft Estimate Total (Non-statutory quotation)
-                  </span>
-                  <span className="text-base font-black text-[#171717]">
-                    {formatRupees(currentCalc.grandTotalPaise)}
-                  </span>
+                <div className="space-y-1.5 pt-3 border-t border-[#E7E2D7] text-xs">
+                  <div className="flex justify-between items-center text-gray-600">
+                    <span>Taxable Value</span>
+                    <span className="font-mono font-semibold">{formatRupees(currentCalc.taxableAmountPaise)}</span>
+                  </div>
+                  {currentCalc.supplyType === 'intra' ? (
+                    <div className="flex justify-between items-center text-gray-600">
+                      <span>CGST + SGST</span>
+                      <span className="font-mono font-semibold">
+                        {formatRupees(currentCalc.cgstAmountPaise)} + {formatRupees(currentCalc.sgstAmountPaise)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex justify-between items-center text-gray-600">
+                      <span>IGST</span>
+                      <span className="font-mono font-semibold">{formatRupees(currentCalc.igstAmountPaise)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center pt-1.5 border-t border-[#E7E2D7]">
+                    <span className="text-xs text-gray-500">
+                      Draft Estimate Total (Incl. GST — Non-statutory)
+                    </span>
+                    <span className="text-base font-black text-[#171717]">
+                      {formatRupees(currentCalc.grandTotalPaise)}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="pt-2 flex justify-end">

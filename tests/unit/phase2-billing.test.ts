@@ -173,7 +173,7 @@ describe('Phase 2 - GST Engine & Core Billing Calculations', () => {
       expect(summary.grandTotalPaise).toBe(10873700); // ₹1,08,737.00 (rounded off to nearest rupee)
     });
 
-    it('draft/estimate bills omit GST calculation completely and return pure estimation amount', () => {
+    it('draft/estimate bills calculate GST identically to their respective tax bills', () => {
       const items = [
         {
           description: 'Gold Necklace Estimate',
@@ -185,18 +185,18 @@ describe('Phase 2 - GST Engine & Core Billing Calculations', () => {
           vaPercent: 9,
           makingCharges: 0,
           discount: 0,
-          gstRate: 3, // Even if 3% is present, isDraft=true forces zero GST
+          gstRate: 3,
         },
       ];
 
       const summary = calculateInvoice(items, 'Karnataka', 'Karnataka', 0, 'sales', true);
       expect(summary.totalVaAmountPaise).toBe(630000); // ₹6,300.00
       expect(summary.taxableAmountPaise).toBe(7630000); // ₹76,300.00
-      expect(summary.cgstAmountPaise).toBe(0);
-      expect(summary.sgstAmountPaise).toBe(0);
+      expect(summary.cgstAmountPaise).toBe(114450); // 1.5% CGST
+      expect(summary.sgstAmountPaise).toBe(114450); // 1.5% SGST
       expect(summary.igstAmountPaise).toBe(0);
-      expect(summary.totalGstAmountPaise).toBe(0);
-      expect(summary.grandTotalPaise).toBe(7630000); // Strictly estimation amount, NO GST
+      expect(summary.totalGstAmountPaise).toBe(228900); // 3% GST = ₹2,289.00
+      expect(summary.grandTotalPaise).toBe(7858900); // ₹78,589.00
     });
 
     it('financial service bill applies 18% GST strictly to service fee and ignores loan principal', () => {

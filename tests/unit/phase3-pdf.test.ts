@@ -300,9 +300,9 @@ describe('Phase 3 - PDF Generation, Folder Vault & WhatsApp Engine', () => {
     expect(draftText).toContain('SERVICE ESTIMATE / QUOTATION');
     expect(draftText).toContain('FOR REFERENCE & ESTIMATION ONLY');
     expect(draftText).toContain('EST-0006');
-    expect(draftText).toContain('Estimate Amt');
+    expect(draftText).toContain('Amount');
     expect(draftText).toContain('Total Estimate Value');
-    expect(draftText).not.toContain('Amt & Rate');
+    expect(draftText).toContain('Amt & Rate');
     expect(draftText).toContain('GSTIN: 29ACKFA4620Q1ZV');
     expect(draftText).toContain('anjaneyagoldcompany@gmail.com');
     expect(draftText).toContain('PH: 9008477669');
@@ -339,6 +339,6 @@ describe('Phase 3 - PDF Generation, Folder Vault & WhatsApp Engine', () => {
     expect(text).toContain('PH: 9876543210');
     expect(text).toContain('ESTIMATE / NON-STATUTORY');
     expect(text).not.toContain('INTRASTATE');
-    expect(text).not.toContain('Amt & Rate');
+    expect(text).toContain('Amt & Rate');
   });
 });
